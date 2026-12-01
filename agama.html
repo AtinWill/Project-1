@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Latihan Soal SAS - Pendidikan Agama dan Budi Pekerti</title>
+<style>
+    * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',Roboto,system-ui,sans-serif; }
+    body { background:linear-gradient(145deg,#f0f4fa 0%,#e2e9f2 100%); padding:24px 16px; display:flex; flex-direction:column; align-items:center; }
+    .container { max-width:900px; width:100%; background:rgba(255,255,255,.9); backdrop-filter:blur(4px); border-radius:32px; box-shadow:0 20px 40px -12px rgba(0,20,40,.25); padding:32px 28px; border:1px solid #ffffff80; }
+    h1 { font-size:1.8rem; font-weight:600; color:#1a2e4b; text-align:center; margin-bottom:8px; letter-spacing:-.02em; }
+    .subhead { text-align:center; color:#4a5f7a; margin-bottom:28px; font-size:1rem; border-bottom:2px dashed #b8c9dd; padding-bottom:16px; }
+    .soal-item { background:#fff; border-radius:20px; padding:18px 22px; margin-bottom:14px; box-shadow:0 2px 8px rgba(0,20,30,.04); border:1px solid #e9eef4; transition:all .1s; }
+    .soal-item:hover { border-color:#b7c9e0; box-shadow:0 6px 14px rgba(0,40,70,.06); }
+    .soal-text { font-weight:600; color:#0b1e33; margin-bottom:12px; font-size:1rem; line-height:1.5; display:flex; gap:8px; }
+    .soal-number { color:#2c5f9a; font-weight:700; min-width:26px; }
+    .options { display:flex; flex-wrap:wrap; gap:8px 16px; padding-left:6px; }
+    .option { display:flex; align-items:flex-start; gap:8px; font-size:.95rem; color:#1e2f44; cursor:pointer; padding:6px 12px 6px 8px; border-radius:16px; transition:background .15s; border:1px solid transparent; line-height:1.4; }
+    .option:hover { background:#eef4fd; border-color:#c7d9f0; }
+    .option input[type="radio"] { appearance:none; width:18px; height:18px; border:2px solid #8aa0bc; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; transition:.1s; flex-shrink:0; cursor:pointer; margin-top:2px; }
+    .option input[type="radio"]:checked { border-color:#1f6ed4; background:#1f6ed4; box-shadow:inset 0 0 0 4px white; }
+    .option input[type="radio"]:focus-visible { outline:2px solid #1f6ed4; outline-offset:2px; }
+    .btn-cek { display:block; width:100%; margin-top:32px; padding:18px 10px; background:#1a3f66; color:#fff; font-size:1.25rem; font-weight:700; border:none; border-radius:60px; cursor:pointer; letter-spacing:.3px; box-shadow:0 12px 24px -8px #1a3f6690; transition:all .2s ease; border:1px solid #ffffff30; }
+    .btn-cek:hover { background:#0f2d4b; transform:scale(1.01); }
+    .btn-cek:active { transform:scale(.99); }
+    .hasil { margin-top:24px; padding:18px 22px; border-radius:20px; background:#eaf1fb; border-left:6px solid #1f6ed4; font-weight:500; color:#0b2a46; display:none; font-size:1.05rem; }
+    .hasil.show { display:block; }
+    .skor { font-size:1.4rem; font-weight:700; color:#0a2b4b; margin-bottom:8px; }
+    .footer-note { margin-top:18px; text-align:center; color:#6a7e96; font-size:.85rem; }
+    .btn-shuffle { display:block; width:100%; margin-top:14px; padding:12px 10px; background:#eaf1fb; color:#1a3f66; font-size:1rem; font-weight:600; border:2px solid #c2d6ef; border-radius:60px; cursor:pointer; transition:all .2s ease; }
+    .btn-shuffle:hover { background:#d8e6fa; border-color:#9ebde3; }
+    @media(max-width:600px){ .container{padding:22px 16px} h1{font-size:1.5rem} .soal-item{padding:14px 16px} .options{flex-direction:column;gap:4px} .option{padding:6px 8px} }
+</style>
+</head>
+<body>
+<div class="container">
+    <h1>🙏 Latihan Soal SAS</h1>
+    <div class="subhead">Pendidikan Agama dan Budi Pekerti · Kelas 9</div>
+    <form id="kuisForm"><div id="soalContainer"></div></form>
+    <button class="btn-cek" id="cekBtn">✅ CEK JAWABAN</button>
+    <button class="btn-shuffle" id="shuffleBtn">🔄 ACAK ULANG SOAL</button>
+    <div id="hasil" class="hasil"></div>
+    <div class="footer-note">Pilih satu jawaban yang paling tepat. Soal & pilihan diacak setiap refresh.</div>
+</div>
+
+<script>
+const soalData = [
+{ soal:"Hubungan Yesaya 43:11 dengan Yohanes 3:16 adalah...", opsi:["Allah adalah sumber keselamatan dan menyatakan kasih-Nya","manusia harus mencari keselamatan sendiri","keselamatan diperoleh melalui kekayaan","manusia tidak membutuhkan pertolongan Allah"], jawaban:0 },
+{ soal:"Menurut Yohanes 3:16, orang yang percaya kepada Yesus akan...", opsi:["menjadi kaya","hidup tanpa masalah","memperoleh hidup kekal","menjadi terkenal"], jawaban:2 },
+{ soal:"Bacalah Yohanes 3:16 berikut: “Karena begitu besar kasih Allah akan dunia ini, sehingga Ia telah mengaruniakan Anak-Nya yang tunggal...” Yang menjadi dasar Allah memberikan keselamatan kepada manusia adalah...", opsi:["Kekuatan","Kekayaan","Kasih","Prestasi"], jawaban:2 },
+{ soal:"Berdasarkan Yesaya 43:11, sikap yang tepat ketika menghadapi masalah adalah...", opsi:["menyerah","mengandalkan Allah","menyalahkan orang lain","mengandalkan harta"], jawaban:1 },
+{ soal:"Perhatikan kutipan Yesaya 43:11 berikut: “Aku, Akulah Tuhan dan tidak ada juruselamat selain dari pada-Ku.” Makna utama ayat tersebut adalah...", opsi:["Allah sumber keselamatan","manusia sumber keselamatan","harta sumber keselamatan","prestasi sumber keselamatan"], jawaban:0 },
+{ soal:"Keselamatan dalam iman Kristiani tidak hanya berarti terbebas dari bahaya, tetapi juga...", opsi:["hidup tanpa masalah","memiliki banyak harta","bebas dari dosa","menjadi orang sukses"], jawaban:2 },
+{ soal:"Uang, prestasi, teknologi, dan kepandaian dapat membantu manusia, tetapi tidak menjadi sumber keselamatan sejati karena...", opsi:["semuanya tidak berguna","semuanya memiliki keterbatasan","semuanya sulit diperoleh","semuanya harus dihindari"], jawaban:1 },
+{ soal:"Manusia membutuhkan Allah karena manusia...", opsi:["tidak boleh berusaha","selalu gagal","memiliki keterbatasan","tidak mampu belajar"], jawaban:2 },
+{ soal:"Hubungan antara Kristus dan Gereja dijadikan lambang untuk…", opsi:["Hubungan orang tua dan anak","Hubungan persahabatan","Hubungan suami dan istri dalam perkawinan Katolik","Hubungan imam dengan umat"], jawaban:2 },
+{ soal:"Mengapa perceraian tidak dikenal dalam perkawinan Katolik?", opsi:["Karena melanggar hukum negara","Karena perkawinan adalah sakramen yang tidak terceraikan","Karena adat melarang perceraian","Karena sulit mengurus dokumen"], jawaban:1 },
+{ soal:"Pandangan perkawinan hanya untuk mendapatkan anak adalah keliru karena…", opsi:["Anak bukan tujuan perkawinan","Tujuan perkawinan juga mencakup kebahagiaan pasangan dan kesejahteraan masyarakat","Anak bisa diadopsi","Gereja tidak peduli soal anak"], jawaban:1 },
+{ soal:"Apakah tiadanya keturunan menjadi alasan perceraian dalam Katolik?", opsi:["Ya, karena tujuan utama menikah adalah anak","Tidak, karena perkawinan bukan hanya soal keturunan","Ya, bila disetujui imam","Tergantung keluarga besar"], jawaban:1 },
+{ soal:"Tujuan perkawinan Katolik yang benar adalah…", opsi:["Kebahagiaan pasangan, keturunan, pendidikan anak, kesejahteraan masyarakat","Memperoleh status sosial dan warisan","Menyambung marga keluarga","Menjalankan hukum adat"], jawaban:0 },
+{ soal:"Dalam perkawinan Katolik, cinta suami-istri harus bersifat…", opsi:["Sementara","Total dan tak terbagi","Bebas tanpa komitmen","Berdasarkan kontrak"], jawaban:1 },
+{ soal:"“Seorang suami harus mengasihi istrinya seperti tubuhnya sendiri” terdapat dalam…", opsi:["Markus 10:9","Kejadian 2:24","Efesus 5:28","Gaudium et Spes 48"], jawaban:2 },
+{ soal:"“Mereka bukan lagi dua, melainkan satu daging” (Kej 2:24) mengajarkan bahwa…", opsi:["Suami istri tetap bebas sendiri-sendiri","Perkawinan dapat diceraikan bila tidak cocok","Suami istri dipersatukan dalam kasih","Perkawinan adalah kontrak sosial"], jawaban:2 },
+{ soal:"“Apa yang dipersatukan Allah tidak boleh diceraikan manusia” terdapat dalam…", opsi:["Kejadian 2:24","Efesus 5:22-33","Markus 10:9","KHK Kan. 1056"], jawaban:2 },
+{ soal:"Perkawinan disebut “Gereja mini” karena…", opsi:["Menjadi tempat ibadah keluarga besar","Persekutuan kasih yang melambangkan kasih Allah","Semua kegiatan keluarga harus di Gereja","Rumah tangga dipimpin pastor"], jawaban:1 },
+{ soal:"Dalam iman Kristiani, perkawinan disebut Sakramen karena…", opsi:["Hanya berlangsung di Gereja","Melibatkan Tuhan dan melambangkan kasih Kristus dengan Gereja","Harus disaksikan imam","Harus menghasilkan anak"], jawaban:1 },
+{ soal:"Mengapa perkawinan Katolik dipandang luhur?", opsi:["Karena memberi status sosial tinggi","Karena dibangun atas janji pernikahan yang tak dapat ditarik kembali","Karena memberi hak warisan bagi keturunan","Karena membuat orang dihormati"], jawaban:1 },
+{ soal:"Dasar perkawinan dalam Gereja Katolik adalah…", opsi:["Keturunan","Hukum adat","Cinta kasih antara laki-laki dan perempuan","Kehendak orang tua"], jawaban:2 },
+{ soal:"Pandangan masyarakat yang salah tentang perkawinan adalah…", opsi:["Perkawinan sebagai kontrak atau perjanjian","Perkawinan hanya bertujuan memiliki keturunan","Perkawinan untuk memperoleh status dan harta","Semua benar"], jawaban:3 },
+{ soal:"Perkawinan menurut iman Katolik adalah…", opsi:["Perjanjian hukum yang dapat dibatalkan kapan saja","Persekutuan hidup antara pria dan wanita atas dasar cinta kasih dan persetujuan bebas","Kesepakatan keluarga untuk menjaga nama baik","Ikatan adat yang diwariskan secara turun-temurun"], jawaban:1 },
+{ soal:"Perkawinan Katolik disebut “Gereja mini” karena…", opsi:["Menjadi tempat doa pribadi","Menjadi persekutuan kasih yang melambangkan kasih Allah","Hanya berlangsung dalam gedung Gereja","Dipimpin langsung oleh Paus"], jawaban:1 },
+{ soal:"Jika pasangan suami-istri tidak memiliki anak, maka dalam ajaran Katolik…", opsi:["Perkawinan dapat diceraikan","Perkawinan tidak sah","Bukan menjadi alasan perceraian","Harus menikah lagi"], jawaban:2 },
+{ soal:"Tujuan perkawinan Katolik adalah…", opsi:["Kebahagiaan pasangan, keturunan, pendidikan anak, kesejahteraan masyarakat","Mendapatkan harta warisan","Menaikkan status sosial","Menjalankan kontrak adat"], jawaban:0 },
+{ soal:"Pernyataan “Apa yang dipersatukan Allah tidak boleh diceraikan manusia” terdapat dalam…", opsi:["Kejadian 2:24","Efesus 5:22-33","Markus 10:9","Gaudium et Spes 48"], jawaban:2 },
+{ soal:"Ciri hakiki perkawinan Katolik adalah…", opsi:["Monogam dan tak terceraikan","Bebas memilih lebih dari satu pasangan","Berdasarkan kontrak hukum","Dapat diakhiri jika tidak punya anak"], jawaban:0 },
+{ soal:"Mengapa perkawinan disebut sebagai Sakramen dalam Gereja Katolik?", opsi:["Karena hanya untuk tujuan memiliki keturunan","Karena melibatkan Tuhan dan melambangkan kasih Kristus dengan Gereja","Karena untuk mengikat keluarga besar","Karena untuk memperoleh status sosial"], jawaban:1 },
+{ soal:"Pernyataan “Mereka bukan lagi dua, melainkan satu daging” (Kej 2:24) menjelaskan bahwa…", opsi:["Suami istri tetap hidup masing-masing","Perkawinan dapat diceraikan bila tidak cocok","Suami istri dipersatukan menjadi satu persekutuan kasih","Perkawinan hanyalah kontrak sementara"], jawaban:2 },
+{ soal:"Dalam Gaudium et Spes artikel 48, perkawinan dipandang sebagai…", opsi:["Perjanjian bisnis","Ikatan yang bisa ditarik kembali","Lembaga yang mendapat keteguhan berdasarkan ketetapan Ilahi","Upaya memperoleh warisan"], jawaban:2 },
+{ soal:"Menurut Gereja Katolik, dasar perkawinan adalah…", opsi:["Status sosial dalam masyarakat","Kontrak hukum antara dua pihak","Cinta kasih antara laki-laki dan perempuan","Kesepakatan keluarga besar"], jawaban:2 },
+{ soal:"Panggilan hidup berkeluarga dalam iman Katolik dipahami sebagai…", opsi:["Bentuk usaha mencari status dan kekuasaan","Ikut serta dalam karya Allah dan pewartaan Kerajaan-Nya","Kontrak perjanjian antara dua pihak","Cara untuk mendapatkan keturunan"], jawaban:1 },
+{ soal:"Sebelum pulang sekolah, Natal membersihkan kelas dan merapikan tempat duduk karena hari ini jadwal piket Natal. Natal merupakan anak yang memiliki sikap…", opsi:["kegembiraan","percaya diri","tanggung jawab","persaudaraan"], jawaban:2 },
+{ soal:"Syarat menjadi anggota Gereja sah adalah menerima sakramen…", opsi:["krisma","tobat","baptis","ekaristi"], jawaban:2 },
+{ soal:"Seorang pemimpin yang besar adalah seorang yang rela…", opsi:["melayani","menghayati","memimpin","memerintah"], jawaban:0 },
+{ soal:"Dalam Matius 22:21 Jawab mereka: \"Gambar dan tulisan Kaisar\". Lalu kata Yesus kepada mereka: \"Berikanlah kepada Kaisar apa yang wajib kamu berikan kepada Kaisar dan kepada Allah apa yang wajib kamu berikan kepada….\"", opsi:["Allah","Pencipta","Sesama","Manusia"], jawaban:0 },
+{ soal:"Dalam Markus 10:44-45: Tidaklah demikian di antara kamu. Barangsiapa ingin menjadi besar di antara kamu, hendaklah ia menjadi pelayanmu, dan barangsiapa ingin menjadi yang terkemuka di antara kamu, hendaklah ia menjadi {…} untuk semuanya.", opsi:["pemimpin","hamba","teladan","motivator"], jawaban:1 },
+{ soal:"Contoh sikap yang berpengharapan adalah…", opsi:["memiliki hati yang baik","tidak putus asa","selalu bersyukur","selalu berkarya"], jawaban:1 },
+{ soal:"Sebagai warga masyarakat, kita patuh pada pemerintah, kepatuhan pada pemerintah itulah wujud iman kita kepada…", opsi:["sesama","Indonesia","kaisar","Allah"], jawaban:3 },
+{ soal:"Yang tidak termasuk dalam cara memelihara iman dalam hidup sehari-hari adalah…", opsi:["rajin berdoa","suka mengejek","rajin baca alkitab","ke Gereja setiap Minggu"], jawaban:1 },
+{ soal:"Menurut Gaudium et Spes: Kegembiraan dan harapan, duka dan kecemasan orang-orang zaman sekarang terutama kaum miskin dan siapa yang menderita merupakan kegembiraan dan harapan duka dan kecemasan para murid {....} juga.", opsi:["Agama","Indonesia","Murid","Kristus"], jawaban:3 },
+{ soal:"Hak sebagai anggota Gereja dalam bidang pendidikan adalah…", opsi:["mendapat pendidikan Katolik","memimpin doa Rosario","tidak putus sekolah","mendapat beasiswa"], jawaban:0 },
+{ soal:"Cara menjaga keseimbangan antara hak dan kewajiban sebagai warga masyarakat…", opsi:["mengutamakan kewajiban daripada hak","tidak membatasi hak pribadi","mengutamakan hak daripada kewajiban","tidak menghargai hak orang lain"], jawaban:0 },
+{ soal:"Manakah yang merupakan contoh peraturan yang wajib dijalankan oleh masyarakat di lingkungan tempat tinggal…", opsi:["menjaga tempat ibadah ketika diminta","membayar iuran untuk biaya keamanan lingkungan","berkendaraan dengan cepat","mendoakan warga"], jawaban:1 },
+{ soal:"Menurut Yesus pemimpin yang baik seharusnya…", opsi:["rela berkorban demi rakyatnya","mampu berfikir positif","berani berjuang","mengabulkan semua permintaan"], jawaban:0 },
+{ soal:"Salah satu kewajiban sebagai anggota Gereja adalah…", opsi:["menjadi pelatih misdinar","mendapatkan sakramen krisma","mengikuti misa pembaptisan","pergi ke Gereja pada hari Minggu"], jawaban:3 },
+{ soal:"Hak sebagai anggota gereja adalah…", opsi:["mengikuti misdinar","menjadi lektor","mendapat kenyamanan","menerima sakramen-sakramen"], jawaban:3 },
+{ soal:"Yesus menunjukkan bahwa melaksanakan kewajiban sebagai warga negara merupakan perwujudan iman kepada Allah dengan tindakan luhur-Nya…", opsi:["Hanya membayar pajak kepada Kaisar","mengabaikan pajak Bait Allah dan mementingkan pajak untuk Kaisar","mengumpulkan orang-orang untuk melawan Kaisar","Taat membayar pajak untuk Bait Allah dan pajak untuk Kaisar"], jawaban:3 },
+{ soal:"Nasihat Kristus bagi kita, dalam menghayati hak dan kewajiban sebagai anggota gereja adalah…", opsi:["mencari jati diri sendiri","mencapai jalan kesempurnaan","mencari Kerajaan Allah dan Kebenarannya","mendapatkan kepuasan jasmani"], jawaban:2 },
+{ soal:"Untuk memperoleh hak, seseorang harus melakukan…", opsi:["perdamaian","pekerjaan","kewajiban","perundingan"], jawaban:2 },
+{ soal:"Salah satu hak anggota Gereja dalam bidang pewartaan adalah…", opsi:["mendapat pelayanan rohani","mendapatkan pendidikan rohani","berkomunitas","berstatus hidup"], jawaban:0 },
+{ soal:"Kewajiban utama seorang siswa adalah…", opsi:["belajar dengan sungguh-sungguh","menegur teman yang bermain saat pelajaran","membersihkan halaman sekolah","menjaga keamanan kelas"], jawaban:0 },
+{ soal:"Kaum beriman Kristiani terikat kewajiban untuk selalu membina persatuan dengan Gereja, juga cara hidup masing-masing. Makna dari pernyataan tersebut adalah…", opsi:["Setiap umat mempunyai kewajiban untuk memajukan gereja dan turut aktif menyumbangkan tenaga dan kemampuannya untuk Gereja.","Setiap umat beriman Kristiani diminta untuk selalu terlibat dalam kegiatan Gereja sehingga akan selalu terjalin persatuan dengan Gereja Katolik","Setiap umat beriman berjuang untuk ikut mewartakan karya keselamatan Allah","Umat beriman berkewajiban untuk memajukan keadilan sosial dengan membantu orang miskin"], jawaban:1 },
+{ soal:"Dampak dari hidup beriman dan berpengharapan adalah…", opsi:["mengandalkan Tuhan dalam hidup","mengandalkan kekuatan sendiri","percaya pada diri sendiri","berani dalam segala hal"], jawaban:0 }
+];
+
+function shuffleArray(arr){for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}return arr;}
+
+function renderSoal(){
+    const container=document.getElementById('soalContainer');
+    container.innerHTML='';
+    const shuffledSoal=shuffleArray([...soalData]);
+    shuffledSoal.forEach((item,index)=>{
+        const opsiAsli=item.opsi.map((teks,i)=>({teks,indexAsli:i}));
+        const opsiAcak=shuffleArray([...opsiAsli]);
+        const jawabanBenarIndex=opsiAcak.findIndex(o=>o.indexAsli===item.jawaban);
+        const soalDiv=document.createElement('div');
+        soalDiv.className='soal-item';
+        soalDiv.innerHTML=`
+            <div class="soal-text">
+                <span class="soal-number">${index+1}.</span>
+                <span>${item.soal.replace(/\n/g,'<br>')}</span>
+            </div>
+            <div class="options">
+                ${opsiAcak.map((opt,i)=>`
+                    <label class="option">
+                        <input type="radio" name="soal_${index}" value="${i}" data-benar="${jawabanBenarIndex}">
+                        <span>${String.fromCharCode(65+i)}. ${opt.teks}</span>
+                    </label>
+                `).join('')}
+            </div>
+        `;
+        container.appendChild(soalDiv);
+    });
+}
+
+function cekJawaban(){
+    const soalItems=document.querySelectorAll('.soal-item');
+    let benar=0,salah=0,kosong=0;
+    soalItems.forEach(item=>{
+        const radios=item.querySelectorAll('input[type="radio"]');
+        const dipilih=Array.from(radios).find(r=>r.checked);
+        if(!dipilih){kosong++;item.style.borderColor='#e9eef4';item.style.backgroundColor='#ffffff';}
+        else if(dipilih.value===dipilih.dataset.benar){benar++;item.style.borderColor='#1d6b3f';item.style.backgroundColor='#f0fdf4';}
+        else{salah++;item.style.borderColor='#b13e3e';item.style.backgroundColor='#fef2f2';}
+    });
+    const total=soalItems.length;
+    const skor=Math.round((benar/total)*100);
+    const hasilDiv=document.getElementById('hasil');
+    hasilDiv.innerHTML=`
+        <div class="skor">Skor: ${skor} / 100</div>
+        <div>Benar: <span style="color:#1d6b3f;font-weight:700;">${benar}</span> |
+             Salah: <span style="color:#b13e3e;font-weight:700;">${salah}</span> |
+             Kosong: <span style="color:#6a7e96;font-weight:700;">${kosong}</span></div>
+        <div style="margin-top:8px;font-size:.95rem;color:#4a5f7a;">Total ${total} soal</div>
+    `;
+    hasilDiv.classList.add('show');
+}
+
+function acakUlang(){
+    renderSoal();
+    const hasilDiv=document.getElementById('hasil');
+    hasilDiv.classList.remove('show');
+    hasilDiv.innerHTML='';
+}
+
+document.getElementById('cekBtn').addEventListener('click',cekJawaban);
+document.getElementById('shuffleBtn').addEventListener('click',acakUlang);
+renderSoal();
+</script>
+</body>
+</html>
