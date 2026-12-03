@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Latihan Soal SAS - Ekonomi & Perubahan Sosial</title>
+<style>
+    * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',Roboto,system-ui,sans-serif; }
+    body { background:linear-gradient(145deg,#f0f4fa 0%,#e2e9f2 100%); padding:24px 16px; display:flex; flex-direction:column; align-items:center; }
+    .container { max-width:900px; width:100%; background:rgba(255,255,255,.9); backdrop-filter:blur(4px); border-radius:32px; box-shadow:0 20px 40px -12px rgba(0,20,40,.25); padding:32px 28px; border:1px solid #ffffff80; }
+    h1 { font-size:1.8rem; font-weight:600; color:#1a2e4b; text-align:center; margin-bottom:8px; letter-spacing:-.02em; }
+    .subhead { text-align:center; color:#4a5f7a; margin-bottom:28px; font-size:1rem; border-bottom:2px dashed #b8c9dd; padding-bottom:16px; }
+    .soal-item { background:#fff; border-radius:20px; padding:18px 22px; margin-bottom:14px; box-shadow:0 2px 8px rgba(0,20,30,.04); border:1px solid #e9eef4; transition:all .1s; }
+    .soal-item:hover { border-color:#b7c9e0; box-shadow:0 6px 14px rgba(0,40,70,.06); }
+    .soal-text { font-weight:600; color:#0b1e33; margin-bottom:12px; font-size:1rem; line-height:1.5; display:flex; gap:8px; }
+    .soal-number { color:#2c5f9a; font-weight:700; min-width:26px; }
+    .options { display:flex; flex-wrap:wrap; gap:8px 16px; padding-left:6px; }
+    .option { display:flex; align-items:flex-start; gap:8px; font-size:.95rem; color:#1e2f44; cursor:pointer; padding:6px 12px 6px 8px; border-radius:16px; transition:background .15s; border:1px solid transparent; line-height:1.4; }
+    .option:hover { background:#eef4fd; border-color:#c7d9f0; }
+    .option input[type="radio"] { appearance:none; width:18px; height:18px; border:2px solid #8aa0bc; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; transition:.1s; flex-shrink:0; cursor:pointer; margin-top:2px; }
+    .option input[type="radio"]:checked { border-color:#1f6ed4; background:#1f6ed4; box-shadow:inset 0 0 0 4px white; }
+    .option input[type="radio"]:focus-visible { outline:2px solid #1f6ed4; outline-offset:2px; }
+    .btn-cek { display:block; width:100%; margin-top:32px; padding:18px 10px; background:#1a3f66; color:#fff; font-size:1.25rem; font-weight:700; border:none; border-radius:60px; cursor:pointer; letter-spacing:.3px; box-shadow:0 12px 24px -8px #1a3f6690; transition:all .2s ease; border:1px solid #ffffff30; }
+    .btn-cek:hover { background:#0f2d4b; transform:scale(1.01); }
+    .btn-cek:active { transform:scale(.99); }
+    .hasil { margin-top:24px; padding:18px 22px; border-radius:20px; background:#eaf1fb; border-left:6px solid #1f6ed4; font-weight:500; color:#0b2a46; display:none; font-size:1.05rem; }
+    .hasil.show { display:block; }
+    .skor { font-size:1.4rem; font-weight:700; color:#0a2b4b; margin-bottom:8px; }
+    .footer-note { margin-top:18px; text-align:center; color:#6a7e96; font-size:.85rem; }
+    .btn-shuffle { display:block; width:100%; margin-top:14px; padding:12px 10px; background:#eaf1fb; color:#1a3f66; font-size:1rem; font-weight:600; border:2px solid #c2d6ef; border-radius:60px; cursor:pointer; transition:all .2s ease; }
+    .btn-shuffle:hover { background:#d8e6fa; border-color:#9ebde3; }
+    @media(max-width:600px){ .container{padding:22px 16px} h1{font-size:1.5rem} .soal-item{padding:14px 16px} .options{flex-direction:column;gap:4px} .option{padding:6px 8px} }
+</style>
+</head>
+<body>
+<div class="container">
+    <h1>💰 Latihan Soal SAS</h1>
+    <div class="subhead">Ekonomi & Perubahan Sosial Budaya · Kelas 9</div>
+    <form id="kuisForm"><div id="soalContainer"></div></form>
+    <button class="btn-cek" id="cekBtn">✅ CEK JAWABAN</button>
+    <button class="btn-shuffle" id="shuffleBtn">🔄 ACAK ULANG SOAL</button>
+    <div id="hasil" class="hasil"></div>
+    <div class="footer-note">Pilih satu jawaban yang paling tepat. Soal & pilihan diacak setiap refresh.</div>
+</div>
+
+<script>
+const soalData = [
+    // ===== EKONOMI & LEMBAGA KEUANGAN (1-40) =====
+    { soal:"Prinsip mengelola uang yang benar adalah….", opsi:["Pengeluaran > Pendapatan","Pengeluaran = Pendapatan + Utang","Pendapatan > Pengeluaran","Menghabiskan sisa uang"], jawaban:2 },
+    { soal:"Rencana pengelolaan pendapatan dan pengeluaran disebut…", opsi:["Anggaran","Laporan Sekolah","Daftar Belanja Tanpa Batas","Catatan Hiburan"], jawaban:0 },
+    { soal:"Hal yang harus dirahasiakan saat menggunakan layanan perbankan adalah…", opsi:["Nomor PIN","Nama lengkap","Alamat rumah","Nomor whatsapp"], jawaban:0 },
+    { soal:"Manfaat menggunakan jasa perbankan digital adalah…", opsi:["Transaksi lebih cepat dan mudah","Uang hilang pasti tidak kembali","Harus datang ke bank","Biaya selalu lebih mahal"], jawaban:0 },
+    { soal:"Transaksi keuangan menggunakan gawai (HP) dan internet disebut…", opsi:["Perbankan Digital","Menabung di celengan","Menyimpan emas","Menanam saham"], jawaban:0 },
+    { soal:"Berikut yang bukan syarat umum meminjam uang di bank adalah…", opsi:["Memiliki identitas resmi","Memiliki kemampuan mengembalikan","Menyerahkan jaminan jika diperlukan","Memberikan hadiah kepada petugas bank"], jawaban:3 },
+    { soal:"Kredit yang digunakan untuk membeli barang pemenuhan kebutuhan sehari-hari disebut…", opsi:["Kredit Produktif","Kredit Konsumtif","Kredit Investasi","Kredit Umum"], jawaban:1 },
+    { soal:"Kredit yang diberikan untuk modal usaha disebut…", opsi:["Kredit Konsumtif","Kredit Produktif","Kredit Rumah","Kredit Kendaraan"], jawaban:1 },
+    { soal:"Jaminan yang diserahkan saat meminjam uang di bank agar dipercaya mengembalikan disebut…", opsi:["Agunan","Denda","Tabungan","Bunga"], jawaban:0 },
+    { soal:"Jika kita menabung Rp1.000.000 di bank dan mendapat bunga 3% per tahun, maka bunga yang diterima adalah…", opsi:["Rp3.000","Rp3.000.000","Rp30.000","Rp300.000"], jawaban:2 },
+    { soal:"Keuntungan menabung di bank dibanding di rumah adalah…", opsi:["Uang aman dan mendapat bunga","Uang tidak bisa diambil","Harus membayar biaya simpanan besar","Uang akan diambil pemerintah"], jawaban:0 },
+    { soal:"Dokumen perintah tertulis kepada bank untuk membayarkan sejumlah uang kepada orang yang namanya tertulis di dalamnya adalah…", opsi:["Cek","KTP","Sertifikat","Faktur"], jawaban:0 },
+    { soal:"Contoh uang elektronik yang digunakan untuk transaksi cepat adalah…", opsi:["Giro","Kartu Flazz / E-Money","Saham","Kartu Debit"], jawaban:1 },
+    { soal:"Kartu pembayaran yang memungkinkan kita berbelanja dulu dan membayar nanti adalah…", opsi:["KTP","Kartu Kredit","Kartu Keluarga","Kartu Debit"], jawaban:1 },
+    { soal:"Alat pembayaran nontunai berbentuk kartu yang memotong saldo tabungan langsung saat bertransaksi adalah…", opsi:["Kartu Kredit","Kartu Debit","Cek","Uang Elektronik"], jawaban:1 },
+    { soal:"Biaya tambahan yang harus dibayar nasabah kepada bank saat melunasi pinjaman adalah…", opsi:["Bunga Tabungan","Bunga Kredit","Laba","Dividen"], jawaban:1 },
+    { soal:"Imbal jasa yang diberikan bank kepada nasabah atas simpanan uangnya disebut…", opsi:["Bunga Tabungan","Bunga Kredit","Pajak","Denda"], jawaban:0 },
+    { soal:"Uang yang dipinjamkan bank kepada nasabah dengan syarat pengembalian ditambah bunga disebut…", opsi:["Tabungan","Kredit / Pinjaman","Devisa","Bunga"], jawaban:1 },
+    { soal:"Simpanan yang penarikannya menggunakan cek atau bilyet giro adalah…", opsi:["Tabungan","Deposito","Giro","Emas"], jawaban:2 },
+    { soal:"Simpanan yang penarikannya hanya dapat dilakukan setelah jangka waktu tertentu adalah…", opsi:["Deposito","Giro","Dompet Digital","Tabungan"], jawaban:0 },
+    { soal:"Simpanan di bank yang penarikannya dapat dilakukan kapan saja dengan buku tabungan atau kartu ATM adalah…", opsi:["Deposito","Tabungan","Giro","Obligasi"], jawaban:1 },
+    { soal:"Lembaga pembiayaan yang memberikan dana untuk pembelian kendaraan bermotor biasanya disebut…", opsi:["Dana Pensiun","Perusahaan Pembiayaan / Leasing","Pegadaian","Bank Sentral"], jawaban:1 },
+    { soal:"BPJS Kesehatan termasuk jenis lembaga…", opsi:["Bank Umum","Asuransi Sosial","Bank Sentral","Lembaga Pembiayaan"], jawaban:1 },
+    { soal:"Tugas utama Otoritas Jasa Keuangan (OJK) adalah…", opsi:["Mencetak uang","Mengatur dan mengawasi sektor jasa keuangan","Memberikan pinjaman kepada pemerintah","Menetapkan nilai tukar uang asing"], jawaban:1 },
+    { soal:"Berikut yang bukan ciri Lembaga Keuangan Bukan Bank adalah…", opsi:["Menerima simpanan seperti tabungan biasa","Memberikan jasa asuransi","Mengelola dana pensiun","Menyediakan jasa gadai"], jawaban:0 },
+    { soal:"Lembaga yang membantu mempertemukan penjual dan pembeli saham disebut…", opsi:["Bursa Efek","Bank Sentral","Pegadaian","Asuransi"], jawaban:0 },
+    { soal:"Surat utang yang diterbitkan perusahaan atau pemerintah dengan janji pengembalian bunga adalah…", opsi:["Giro","Saham","Obligasi","Cek"], jawaban:2 },
+    { soal:"Surat berharga yang menunjukkan kepemilikan sebagian perusahaan disebut…", opsi:["Saham","Tabungan","Deposito","Obligasi"], jawaban:0 },
+    { soal:"Lembaga yang menjamin dana simpanan nasabah bank agar aman jika bank mengalami masalah adalah…", opsi:["OJK","LPS (Lembaga Penjamin Simpanan)","Bank Indonesia","Kemenkeu"], jawaban:1 },
+    { soal:"Lembaga yang mengatur dan mengawasi kegiatan pasar modal di Indonesia adalah…", opsi:["Bank Indonesia","Otoritas Jasa Keuangan (OJK)","Kementerian Keuangan","Lembaga Penjamin Simpanan"], jawaban:1 },
+    { soal:"Berikut yang termasuk Lembaga Keuangan Bukan Bank (LKBB) adalah…", opsi:["BNI","BPJS Ketenagakerjaan","BRI","Bank Mandiri"], jawaban:1 },
+    { soal:"Lembaga yang mengumpulkan dana peserta untuk dibayarkan kembali saat peserta sudah tidak bekerja lagi adalah…", opsi:["Dana Pensiun","Asuransi Jiwa","Bank Tabungan","Pegadaian"], jawaban:0 },
+    { soal:"Lembaga yang memberikan pinjaman dengan jaminan barang berharga disebut…", opsi:["Pegadaian","Bank","Pasar Modal","Asuransi"], jawaban:0 },
+    { soal:"Lembaga keuangan yang berfungsi menanggung risiko kerugian yang mungkin terjadi di masa depan adalah…", opsi:["Bank","Asuransi","Pegadaian","Dana Pensiun"], jawaban:1 },
+    { soal:"Bank yang berfokus melayani usaha mikro, kecil, dan menengah di daerah pedesaan adalah…", opsi:["Bank Umum","Bank Perkreditan Rakyat (BPR)","Bank Pembangunan Daerah","Bank Sentral"], jawaban:1 },
+    { soal:"Contoh bank pemerintah di Indonesia adalah…", opsi:["Bank BCA","Bank Mandiri","Bank CIMB Niaga","Bank Danamon"], jawaban:1 },
+    { soal:"Bank yang seluruh atau sebagian besar modalnya dimiliki oleh negara disebut…", opsi:["Bank Swasta Nasional","Bank Pemerintah","Bank Daerah","Bank Asing"], jawaban:1 },
+    { soal:"Lembaga keuangan yang kegiatannya menerima simpanan, menyalurkan kredit, dan memberikan jasa pembayaran disebut…", opsi:["Lembaga Keuangan Bukan Bank","Asuransi","Bank","Pegadaian"], jawaban:2 },
+    { soal:"Berikut ini yang bukan merupakan fungsi Bank Indonesia adalah…", opsi:["Menetapkan dan melaksanakan kebijakan moneter","Mengawasi sistem perbankan","Memberikan kredit langsung kepada masyarakat umum","Mengatur kelancaran sistem pembayaran"], jawaban:2 },
+    { soal:"Lembaga yang tugas utamanya mengatur peredaran uang di suatu negara adalah…", opsi:["Bank Umum","Bank Sentral","Bank Perkreditan Rakyat","Lembaga Pembiayaan"], jawaban:1 },
+
+    // ===== PERUBAHAN SOSIAL BUDAYA (41-80) =====
+    { soal:"Perubahan yang terjadi karena adanya perkembangan cara memproduksi barang dan jasa disebut perubahan di bidang…", opsi:["Ekonomi","Politik","Budaya","Pendidikan"], jawaban:0 },
+    { soal:"Perubahan yang terjadi karena adanya perubahan nilai dan norma dalam masyarakat disebut perubahan di bidang…", opsi:["Ekonomi","Sosial budaya","Alam","Teknologi"], jawaban:1 },
+    { soal:"Contoh perubahan sosial yang berdampak luas bagi kehidupan masyarakat adalah…", opsi:["Perubahan model pakaian","Perubahan tata letak rumah","Perubahan sistem pemerintahan dari otoriter ke demokrasi","Perubahan alat tulis yang digunakan"], jawaban:2 },
+    { soal:"Perubahan yang terjadi pada unsur kebudayaan materi biasanya akan diikuti oleh perubahan pada kebudayaan nonmateri. Hal ini sering terhambat karena…", opsi:["Kebudayaan nonmateri lebih mudah berubah","Kebudayaan materi lebih sulit dipahami","Kebudayaan nonmateri berupa nilai, norma, dan kebiasaan yang sulit berubah","Tidak ada hubungan antara keduanya"], jawaban:2 },
+    { soal:"Masyarakat yang hidupnya terisolir atau terasing dari pergaulan dunia luar cenderung mengalami perubahan yang…", opsi:["Luas","Cepat","Lambat","Sangat cepat"], jawaban:2 },
+    { soal:"Semakin tinggi tingkat pendidikan suatu masyarakat, maka perubahan sosial akan berlangsung…", opsi:["Semakin lambat","Semakin cepat","Tetap sama","Tidak berubah"], jawaban:1 },
+    { soal:"Faktor yang memperlambat terjadinya perubahan sosial budaya antara lain…", opsi:["Sistem pemerintahan yang terbuka","Adanya prasangka terhadap hal-hal baru","Tingkat pendidikan yang tinggi","Masyarakat yang terbuka"], jawaban:1 },
+    { soal:"Faktor yang mempercepat terjadinya perubahan sosial budaya antara lain…", opsi:["Masyarakat yang tertinggal","Tingkat pendidikan yang rendah","Penduduk yang tersebar di daerah terpencil","Adanya pengaruh kebudayaan lain yang lebih maju"], jawaban:3 },
+    { soal:"Upaya menjaga agar pengaruh budaya asing tidak merusak budaya bangsa dapat dilakukan dengan cara…", opsi:["Menutup diri dari dunia luar","Menolak semua budaya asing","Menyaring budaya asing dengan nilai Pancasila","Menerima semua budaya asing"], jawaban:2 },
+    { soal:"Masuknya budaya asing tanpa disaring dapat menyebabkan…", opsi:["Penguatan jati diri bangsa","Hilangnya jati diri bangsa","Meningkatnya kebanggaan budaya sendiri","Berkembangnya budaya daerah"], jawaban:1 },
+    { soal:"Kesenjangan sosial yang terjadi akibat perubahan sosial berarti…", opsi:["Perbedaan jarak yang jauh antara kelompok kaya dan miskin","Semua orang menjadi makmur","Pendapatan masyarakat merata","Tingkat pendidikan masyarakat sama"], jawaban:0 },
+    { soal:"Salah satu pengaruh negatif globalisasi bagi bangsa Indonesia adalah…", opsi:["Memperluas wawasan masyarakat","Mempercepat kemajuan teknologi","Lunturnya nilai-nilai tradisi dan norma sosial","Meningkatnya hubungan persahabatan"], jawaban:2 },
+    { soal:"Salah satu pengaruh positif globalisasi bagi bangsa Indonesia adalah…", opsi:["Masuknya gaya hidup bebas","Meningkatnya kerja sama antarbangsa","Lunturnya nilai kesopanan","Meningkatnya persaingan yang tidak sehat"], jawaban:1 },
+    { soal:"Sikap yang tepat dalam menghadapi globalisasi adalah…", opsi:["Menolak segala budaya asing","Menerima segala budaya asing","Memilih budaya asing yang sesuai nilai luhur bangsa","Mengganti budaya sendiri dengan budaya asing"], jawaban:2 },
+    { soal:"Ciri utama terjadinya globalisasi adalah…", opsi:["Hubungan antarmanusia terbatas","Semakin terbatasnya ruang gerak masyarakat","Semakin bebasnya perpindahan barang, jasa, modal, dan tenaga kerja","Setiap negara makin tertutup"], jawaban:2 },
+    { soal:"Globalisasi adalah proses integrasi internasional yang terjadi karena pertukaran…", opsi:["Hanya barang dan jasa","Ide, pandangan, produk, dan aspek kebudayaan lainnya","Hanya teknologi dan uang","Hanya kebudayaan asing"], jawaban:1 },
+    { soal:"Dampak negatif dari kemajuan teknologi dalam bidang komunikasi adalah…", opsi:["Informasi menyebar dengan cepat","Memudahkan hubungan jarak jauh","Penyebaran berita bohong dan konten tidak pantas","Memudahkan pelaksanaan pembelajaran jarak jauh"], jawaban:2 },
+    { soal:"Berikut ini yang bukan merupakan dampak positif kemajuan teknologi adalah…", opsi:["Memudahkan pekerjaan manusia","Mempercepat arus informasi","Meningkatkan kesejahteraan","Terjadinya pencemaran lingkungan"], jawaban:3 },
+    { soal:"Pengaruh kemajuan ilmu pengetahuan dan teknologi terhadap pola pikir masyarakat adalah…", opsi:["Makin tertutup terhadap hal baru","Makin rasional dan terbuka","Makin menolak perubahan","Makin sulit menerima informasi"], jawaban:1 },
+    { soal:"Perang dapat menyebabkan perubahan sosial budaya karena…", opsi:["Memajukan kebudayaan nasional","Menghancurkan sarana dan prasarana serta mengubah tatanan masyarakat","Meningkatkan kerja sama antarnegara","Mempercepat kemajuan teknologi"], jawaban:1 },
+    { soal:"Bencana alam yang melanda suatu daerah dapat menyebabkan terjadinya perubahan sosial berupa…", opsi:["Penduduk berpindah dan mengubah mata pencaharian","Penduduk tetap tinggal di tempat asal","Penduduk menjadi makin sejahtera","Penduduk tidak lagi membutuhkan bantuan"], jawaban:0 },
+    { soal:"Perubahan jumlah penduduk dapat memengaruhi kehidupan masyarakat dalam hal…", opsi:["Pola pikir dan agama","Kebutuhan pangan, sandang, dan papan","Hukum dan kebijakan pemerintah","Sistem kepercayaan masyarakat"], jawaban:1 },
+    { soal:"Pertumbuhan penduduk yang cepat dapat menyebabkan perubahan sosial berupa…", opsi:["Semakin banyak lahan pertanian","Semakin tingginya persaingan lapangan pekerjaan","Semakin meratanya pendapatan masyarakat","Semakin kecilnya kepadatan penduduk di kota"], jawaban:1 },
+    { soal:"Dua unsur penemuan baru yang mendorong terjadinya perubahan sosial budaya adalah…", opsi:["Penemuan baru dan penyebaran penemuan","Imajinasi dan kemampuan berpikir","Sumber daya alam dan sumber daya manusia","Pendidikan dan kemajuan teknologi"], jawaban:0 },
+    { soal:"Penemuan baru yang berupa gagasan, ide, atau cara berpikir baru disebut penemuan di bidang…", opsi:["Nonmateri","Fisik","Materi","Teknologi"], jawaban:0 },
+    { soal:"Penemuan baru yang berupa alat atau benda yang bermanfaat bagi kehidupan manusia disebut penemuan di bidang…", opsi:["Materi","Nonmateri","Sosial","Budaya"], jawaban:0 },
+    { soal:"Hambatan utama masuknya pengaruh kebudayaan asing ke dalam masyarakat Indonesia adalah…", opsi:["Masyarakat masih hidup terasing","Tingkat pendidikan yang masih rendah","Adanya prasangka terhadap hal-hal baru","Perbedaan tingkat kehidupan masyarakat"], jawaban:2 },
+    { soal:"Masuknya pengaruh kebudayaan asing yang sulit diterima oleh masyarakat adalah…", opsi:["Cara bertani","Sistem pemerintahan","Pola hidup dan nilai agama","Alat transportasi"], jawaban:2 },
+    { soal:"Masuknya pengaruh kebudayaan asing yang mudah diterima oleh bangsa Indonesia adalah…", opsi:["Senjata canggih","Agama dan kepercayaan","Bentuk pakaian","Ilmu pengetahuan dan teknologi"], jawaban:3 },
+    { soal:"Percampuran dua kebudayaan atau lebih yang berbeda sehingga menghasilkan kebudayaan baru dengan ciri khas yang berbeda dari kebudayaan aslinya disebut…", opsi:["Difusi","Akulturasi","Asimilasi","Akomodasi"], jawaban:1 },
+    { soal:"Terjadinya perubahan sosial budaya karena adanya percampuran dua kebudayaan atau lebih yang saling bertemu dan saling memengaruhi disebut…", opsi:["Difusi","Akulturasi","Akomodasi","Asimilasi"], jawaban:1 },
+    { soal:"Berikut ini yang merupakan contoh perubahan sosial tidak direncanakan adalah…", opsi:["Pembangunan jalan tol","Program keluarga berencana","Perubahan tata hidup akibat bencana banjir","Pembangunan sekolah baru"], jawaban:2 },
+    { soal:"Perubahan yang sudah dipikirkan atau direncanakan terlebih dahulu oleh pihak yang akan mengadakan perubahan disebut perubahan…", opsi:["Direncanakan","Tidak direncanakan","Evolusi","Revolusi"], jawaban:0 },
+    { soal:"Perubahan yang menyangkut susunan dasar atau pokok dalam kehidupan masyarakat disebut perubahan…", opsi:["Kecil","Besar","Lambat","Cepat"], jawaban:1 },
+    { soal:"Perubahan sosial yang hanya memengaruhi satu aspek kecil dalam kehidupan disebut perubahan…", opsi:["Kecil","Besar","Direncanakan","Tidak direncanakan"], jawaban:0 },
+    { soal:"Berikut ini yang termasuk faktor eksternal penyebab perubahan sosial budaya adalah…", opsi:["Penemuan baru","Pertumbuhan penduduk","Perubahan struktur masyarakat","Bencana alam"], jawaban:3 },
+    { soal:"Berikut ini yang termasuk faktor internal penyebab perubahan sosial budaya adalah…", opsi:["Bencana alam","Peperangan","Pertumbuhan penduduk","Pengaruh kebudayaan lain"], jawaban:2 },
+    { soal:"Perubahan yang berlangsung cepat dan menyangkut dasar-dasar kehidupan masyarakat disebut…", opsi:["Evolusi","Revolusi","Perubahan kecil","Perubahan yang tidak direncanakan"], jawaban:1 },
+    { soal:"Perubahan yang berlangsung lambat dan tidak direncanakan disebut perubahan…", opsi:["Revolusi","Direncanakan","Evolusi","Akibat kemajuan teknologi"], jawaban:2 },
+    { soal:"Berikut ini yang bukan merupakan ciri perubahan sosial budaya adalah…", opsi:["Terjadi secara terus-menerus","Tidak ada masyarakat yang berhenti berkembang","Perubahan dapat terjadi di bidang materi maupun kebudayaan","Selalu berjalan cepat dan mengubah seluruh tatanan masyarakat"], jawaban:3 }
+];
+
+function shuffleArray(arr){for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}return arr;}
+
+function renderSoal(){
+    const container=document.getElementById('soalContainer');
+    container.innerHTML='';
+    const shuffledSoal=shuffleArray([...soalData]);
+    shuffledSoal.forEach((item,index)=>{
+        const opsiAsli=item.opsi.map((teks,i)=>({teks,indexAsli:i}));
+        const opsiAcak=shuffleArray([...opsiAsli]);
+        const jawabanBenarIndex=opsiAcak.findIndex(o=>o.indexAsli===item.jawaban);
+        const soalDiv=document.createElement('div');
+        soalDiv.className='soal-item';
+        soalDiv.innerHTML=`
+            <div class="soal-text">
+                <span class="soal-number">${index+1}.</span>
+                <span>${item.soal.replace(/\n/g,'<br>')}</span>
+            </div>
+            <div class="options">
+                ${opsiAcak.map((opt,i)=>`
+                    <label class="option">
+                        <input type="radio" name="soal_${index}" value="${i}" data-benar="${jawabanBenarIndex}">
+                        <span>${String.fromCharCode(65+i)}. ${opt.teks}</span>
+                    </label>
+                `).join('')}
+            </div>
+        `;
+        container.appendChild(soalDiv);
+    });
+}
+
+function cekJawaban(){
+    const soalItems=document.querySelectorAll('.soal-item');
+    let benar=0,salah=0,kosong=0;
+    soalItems.forEach(item=>{
+        const radios=item.querySelectorAll('input[type="radio"]');
+        const dipilih=Array.from(radios).find(r=>r.checked);
+        if(!dipilih){kosong++;item.style.borderColor='#e9eef4';item.style.backgroundColor='#ffffff';}
+        else if(dipilih.value===dipilih.dataset.benar){benar++;item.style.borderColor='#1d6b3f';item.style.backgroundColor='#f0fdf4';}
+        else{salah++;item.style.borderColor='#b13e3e';item.style.backgroundColor='#fef2f2';}
+    });
+    const total=soalItems.length;
+    const skor=Math.round((benar/total)*100);
+    const hasilDiv=document.getElementById('hasil');
+    hasilDiv.innerHTML=`
+        <div class="skor">Skor: ${skor} / 100</div>
+        <div>Benar: <span style="color:#1d6b3f;font-weight:700;">${benar}</span> |
+             Salah: <span style="color:#b13e3e;font-weight:700;">${salah}</span> |
+             Kosong: <span style="color:#6a7e96;font-weight:700;">${kosong}</span></div>
+        <div style="margin-top:8px;font-size:.95rem;color:#4a5f7a;">Total ${total} soal</div>
+    `;
+    hasilDiv.classList.add('show');
+}
+
+function acakUlang(){
+    renderSoal();
+    const hasilDiv=document.getElementById('hasil');
+    hasilDiv.classList.remove('show');
+    hasilDiv.innerHTML='';
+}
+
+document.getElementById('cekBtn').addEventListener('click',cekJawaban);
+document.getElementById('shuffleBtn').addEventListener('click',acakUlang);
+renderSoal();
+</script>
+</body>
+</html>
